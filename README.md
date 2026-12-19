@@ -1,11 +1,14 @@
 # ISO
 
-An experimental conversational AI with an in-browser chat interface and editable long-term memory.
+ISO's application is hosted on **GitHub Pages**. Cloudflare provides the AI brain and backend API only.
 
-## Stack
-- Cloudflare Worker: chat API and web interface
-- Workers AI: `@cf/qwen/qwen3.8-27b`
-- D1: conversation history and long-term memory
+## Architecture
+- **GitHub Pages:** hosts the ISO web application and user interface.
+- **Cloudflare Worker:** API endpoints for chat, teaching, and memory; connects to Workers AI.
+- **Cloudflare Workers AI:** model `@cf/qwen/qwen3.8-27b`.
+- **Cloudflare D1:** stores conversation history and editable long-term memories.
+
+The GitHub Pages frontend calls the Cloudflare Worker at `https://iso.pagey101212.workers.dev`. The Worker API allows cross-origin requests from the Pages frontend.
 
 ## Learning
 ISO has six memory categories: `fact`, `behaviour`, `principle`, `correction`, `experience`, and `preference`.
@@ -16,17 +19,17 @@ Automatically extracted memories start as tentative. Explicitly taught memories 
 A pretrained model cannot have its training knowledge erased. Prompts and memory can constrain what it relies on, but cannot guarantee a truly blank starting brain.
 
 ## Deployment
-The Worker is named `iso`. Its root route serves the chat interface. Add a Worker secret named `ISO_ACCESS_KEY` before using chat, teaching, or memory endpoints. The UI asks for this key and keeps it in the current browser tab only.
+GitHub Pages must be enabled for this repository with the publishing source set to the `main` branch and `/(root)` folder. The root `index.html` is the application.
+
+Cloudflare Worker name: `iso`. Configure the `ISO_ACCESS_KEY` Worker secret and D1/AI bindings there. The GitHub Pages frontend asks for the key and keeps it only in the current browser tab.
 
 ## API
-All endpoints except `GET /health` and `GET /` require `Authorization: Bearer <ISO_ACCESS_KEY>`.
-
+The frontend sends authenticated requests to the Cloudflare Worker:
 - `GET /health`
-- `GET /` — chat interface
-- `POST /chat` — JSON: `{"message":"Hello","sessionId":"default"}`
-- `POST /teach` — JSON: `{"type":"behaviour","content":"A behaviour pattern can have several explanations."}`
 - `GET /memories`
-- `POST /memories/:id/review` — JSON: `{"status":"approved"}`
+- `POST /chat`
+- `POST /teach`
+- `POST /memories/:id/review`
 - `DELETE /memories/:id`
 
-Conversation messages are stored in D1 to provide continuity.
+Conversation messages and long-term memories remain stored in Cloudflare D1.
