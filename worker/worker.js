@@ -2,7 +2,7 @@ const MODEL = "@cf/qwen/qwen3.8-27b";
 const TYPES = ["fact","behaviour","principle","correction","experience","preference"];
 const SYSTEM = "You are ISO. Prioritize conversation and supplied memory. Distinguish fact from inference. Treat behavioural patterns as possibilities, never certainties. A pretrained model's knowledge cannot be erased, so do not claim to be blank. Be honest, age-appropriate, and concise. No web access.";
 function reply(data,status,headers){return new Response(JSON.stringify(data),{status:status||200,headers:Object.assign({"Content-Type":"application/json"},headers||{})});}
-function output(r){return typeof r==="string"?r:(r&&typeof r.response==="string"?r.response:"");}
+function output(r){if(typeof r==="string")return r;if(r&&typeof r.response==="string")return r.response;if(r&&r.choices&&r.choices[0]&&r.choices[0].message)return r.choices[0].message.content||"";return "";}
 export default {
  async fetch(request,env){
   const url=new URL(request.url);
