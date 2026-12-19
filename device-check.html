@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>ISO — Device Check</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#121a2d;--line:#293653;--text:#e9eefb;--muted:#9aa8c4;--cyan:#55dfd0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:680px;margin:auto;padding:24px 16px 48px}.brand{font-size:24px;font-weight:800;letter-spacing:.16em}
+p,.note{color:var(--muted);line-height:1.5}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px}
+button{background:var(--cyan);color:#07131b;border:0;border-radius:9px;padding:11px 15px;font-weight:700;font-size:15px}
+#results{margin-top:16px}.item{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.value{text-align:right;overflow-wrap:anywhere}.muted{color:var(--muted)}
+</style>
+</head>
+<body><main>
+<div class="brand">ISO</div>
+<h1>Phone capability check</h1>
+<p>A small one-time check to see which browser features are available for running ISO locally.</p>
+<section class="panel">
+<button id="run" type="button">Run device check</button>
+<div id="results" aria-live="polite"><p class="note">Nothing runs until you press the button.</p></div>
+</section>
+<p class="note">Privacy: this page sends nothing, saves nothing and uses no external libraries. It cannot read the exact processor model, total RAM or your phone's full free storage. The storage figure, if available, is only the browser's own estimate.</p>
+<p><a href="./" style="color:var(--cyan)">Back to ISO</a></p>
+</main>
+<script>
+const out=document.getElementById("results");
+const row=(name,value)=>'<div class="item"><span>'+name+'</span><strong class="value">'+value+'</strong></div>';
+const yesNo=value=>value?"Available":"Not available";
+document.getElementById("run").addEventListener("click",async()=>{
+  const n=navigator;
+  const rows=[];
+  rows.push(row("Logical CPU threads",Number.isFinite(n.hardwareConcurrency)?n.hardwareConcurrency:"Not reported"));
+  rows.push(row("Approx. device memory",Number.isFinite(n.deviceMemory)?n.deviceMemory+" GB (browser estimate)":"Not reported by browser"));
+  rows.push(row("WebGPU",yesNo(!!n.gpu)));
+  rows.push(row("WebAssembly",yesNo(typeof WebAssembly==="object")));
+  rows.push(row("Web Workers",yesNo(typeof Worker==="function")));
+  rows.push(row("IndexedDB",yesNo(!!n.indexedDB)));
+  rows.push(row("Browser storage estimate", "Checking…"));
+  rows.push(row("Shared memory support",yesNo(typeof SharedArrayBuffer==="function")));
+  rows.push(row("Cross-origin isolated",yesNo(!!crossOriginIsolated)));
+  out.innerHTML=rows.join("");
+  if(n.storage&&n.storage.estimate){
+    try{
+      const s=await n.storage.estimate();
+      const used=Number.isFinite(s.usage)?(s.usage/1048576).toFixed(1)+" MB used":"Unknown";
+      const quota=Number.isFinite(s.quota)?(s.quota/1073741824).toFixed(2)+" GB browser quota":"Unknown";
+      out.innerHTML=rows.map((r,i)=>i===6?row("Browser storage estimate",used+" / "+quota):r).join("");
+    }catch(e){out.innerHTML=rows.map((r,i)=>i===6?row("Browser storage estimate","Unavailable"):r).join("");}
+  }else{
+    out.innerHTML=rows.map((r,i)=>i===6?row("Browser storage estimate","Not supported"):r).join("");
+  }
+});
+</script>
+</body></html>
