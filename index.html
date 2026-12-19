@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1020"><title>ISO — Learning AI</title>
+<meta name="theme-color" content="#0b1020"><title>ISO — Learning System</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1020;--panel:#121a2d;--panel2:#18233b;--line:#293653;--text:#e9eefb;--muted:#9aa8c4;--cyan:#55dfd0;--blue:#6c9cff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
@@ -22,13 +22,13 @@ h2{font-size:16px;margin:0 0 12px}.hint{color:var(--muted);font-size:12px;line-h
 </style>
 </head>
 <body><main>
-<header class="top"><div><div class="brand">ISO</div><div class="sub">A conversational AI that learns over time</div></div><div class="sub">Your learning AI</div></header>
-<section class="panel"><h2>Conversation</h2><div id="chat"><div class="bubble iso">Hello. I'm ISO. I can use what I've been taught and what I remember from our conversations.</div></div>
+<header class="top"><div><div class="brand">ISO</div><div class="sub">A conversational system that develops through experience</div></div><div class="sub">Learning system</div></header>
+<section class="panel"><h2>Conversation</h2><div id="chat"><div class="bubble iso">Hello. I can learn from our conversations and use what has been remembered. I do not have a personal name or preset personality.</div></div>
 <form id="chatForm"><label for="message">Message ISO</label><textarea id="message" placeholder="Talk normally, ask a question, or teach ISO something..." required></textarea><div class="row" style="margin-top:9px"><button id="send" type="submit">Send message</button><button id="clearChat" class="secondary" type="button">Clear this screen</button></div></form>
 <div id="chatStatus" class="status"></div></section>
-<section class="panel"><div class="row"><h2 style="margin:0">ISO's memory</h2><button id="refresh" class="secondary" type="button" style="flex:0 0 auto">Refresh</button></div><p class="hint">Automatically learned memories begin as tentative. Approve useful ones or reject inaccurate ones. Explicit lessons are approved immediately.</p><div id="memories" class="hint">Loading memories...</div></section>
-<section class="panel"><h2>Teach ISO directly</h2><form id="teachForm"><div class="row"><div><label for="type">Memory type</label><select id="type"><option value="fact">Fact</option><option value="behaviour">Behaviour pattern</option><option value="principle">Principle</option><option value="correction">Correction</option><option value="experience">Experience / lesson</option><option value="preference">Preference</option></select></div></div><label for="lesson" style="margin-top:10px">What should ISO learn?</label><textarea id="lesson" required placeholder="Write a lesson for ISO..."></textarea><button type="submit" style="margin-top:9px">Teach ISO</button></form><div id="teachStatus" class="status"></div></section>
-<p class="hint">ISO uses a pretrained model, so its original training knowledge cannot be erased. Its memory is editable, and behavioural patterns should be treated as possibilities rather than certainties.</p>
+<section class="panel"><div class="row"><h2 style="margin:0">Memory and development</h2><button id="refresh" class="secondary" type="button" style="flex:0 0 auto">Refresh</button></div><p class="hint">Patterns and lessons gathered from conversations begin as tentative. Approve useful memories or reject inaccurate ones. The system should build no fixed identity from a single interaction.</p><div id="memories" class="hint">Loading memories...</div></section>
+<section class="panel"><h2>Teach ISO directly</h2><form id="teachForm"><div class="row"><div><label for="type">Memory type</label><select id="type"><option value="fact">Fact</option><option value="behaviour">Behaviour pattern</option><option value="principle">Principle</option><option value="correction">Correction</option><option value="experience">Experience / lesson</option><option value="preference">Preference</option></select></div></div><label for="lesson" style="margin-top:10px">What should ISO learn?</label><textarea id="lesson" required placeholder="Write something for the learning system to remember..."></textarea><button type="submit" style="margin-top:9px">Teach ISO</button></form><div id="teachStatus" class="status"></div></section>
+<p class="hint">The base model has pretrained knowledge. The learning system develops from conversation memory; memories can be reviewed, corrected and deleted. Behavioural patterns are possibilities, not certainties.</p>
 </main>
 <script>
 const chat=document.getElementById("chat");
@@ -42,5 +42,5 @@ document.getElementById("refresh").onclick=loadMemories;
 document.getElementById("clearChat").onclick=()=>{chat.replaceChildren();};
 loadMemories();
 document.getElementById("chatForm").addEventListener("submit",async e=>{e.preventDefault();const field=document.getElementById("message"),value=field.value.trim();if(!value)return;field.value="";bubble("user",value);document.getElementById("send").disabled=true;document.getElementById("chatStatus").textContent="ISO is thinking...";try{const data=await api("/chat",{method:"POST",body:JSON.stringify({message:value,sessionId:"default"})});bubble("iso",data.reply);document.getElementById("chatStatus").textContent=(data.memoriesAdded||0)+" new tentative memory item(s).";await loadMemories();}catch(err){bubble("iso","I couldn't complete that request: "+err.message);document.getElementById("chatStatus").textContent="Request failed.";}finally{document.getElementById("send").disabled=false;field.focus();}});
-document.getElementById("teachForm").addEventListener("submit",async e=>{e.preventDefault();const content=document.getElementById("lesson").value.trim(),type=document.getElementById("type").value;if(!content)return;try{await api("/teach",{method:"POST",body:JSON.stringify({content,type})});document.getElementById("lesson").value="";document.getElementById("teachStatus").textContent="Lesson saved as an approved memory.";await loadMemories();}catch(err){document.getElementById("teachStatus").textContent=err.message;}});
+document.getElementById("teachForm").addEventListener("submit",async e=>{e.preventDefault();const content=document.getElementById("lesson").value.trim(),type=document.getElementById("type").value;if(!content)return;try{await api("/teach",{method:"POST",body:JSON.stringify({content,type})});document.getElementById("lesson").value="";document.getElementById("teachStatus").textContent="Saved as an approved memory.";await loadMemories();}catch(err){document.getElementById("teachStatus").textContent=err.message;}});
 </script></body></html>
