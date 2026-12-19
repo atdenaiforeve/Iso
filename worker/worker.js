@@ -6,7 +6,7 @@ function output(r){return typeof r==="string"?r:(r&&typeof r.response==="string"
 export default {
  async fetch(request,env){
   const url=new URL(request.url);
-  const review=url.pathname.match(/^\\/memories\\/(\\d+)\\/review$/),remove=url.pathname.match(/^\\/memories\\/(\\d+)$/);
+  const review=url.pathname.match(/^\/memories\/(\d+)\/review$/),remove=url.pathname.match(/^\/memories\/(\d+)$/);
   const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"Content-Type, Authorization","Access-Control-Allow-Methods":"GET, POST, DELETE, OPTIONS"};
   if(request.method==="OPTIONS")return new Response(null,{headers:cors});
   if(url.pathname==="/health")return reply({name:"ISO",status:"online",model:MODEL},200,cors);
