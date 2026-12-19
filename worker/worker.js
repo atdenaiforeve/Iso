@@ -13,7 +13,6 @@ export default {
   if(url.pathname==="/"&&request.method==="GET")return new Response(ISO_HTML,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}});
   if(url.pathname==="/health")return reply({name:"ISO",status:"online",model:MODEL},200,cors);
   if(!["/chat","/teach","/memories"].includes(url.pathname)&&!review&&!remove)return reply({error:"Not found"},404,cors);
-  if(!env.ISO_ACCESS_KEY||request.headers.get("Authorization")!=="Bearer "+env.ISO_ACCESS_KEY)return reply({error:"Unauthorized"},401,cors);
   try{
    if(url.pathname==="/teach"&&request.method==="POST"){
     const b=await request.json(),content=String(b.content||b.fact||"").trim(),type=TYPES.includes(b.type)?b.type:"fact";
