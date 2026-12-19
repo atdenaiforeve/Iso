@@ -37,7 +37,7 @@ document.getElementById("run").addEventListener("click",async()=>{
   rows.push(row("WebGPU",yesNo(!!n.gpu)));
   rows.push(row("WebAssembly",yesNo(typeof WebAssembly==="object")));
   rows.push(row("Web Workers",yesNo(typeof Worker==="function")));
-  rows.push(row("IndexedDB",yesNo(!!n.indexedDB)));
+  rows.push(row("IndexedDB",yesNo(typeof indexedDB==="object")));
   rows.push(row("Browser storage estimate", "Checking…"));
   rows.push(row("Shared memory support",yesNo(typeof SharedArrayBuffer==="function")));
   rows.push(row("Cross-origin isolated",yesNo(!!crossOriginIsolated)));
